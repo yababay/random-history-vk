@@ -1,0 +1,47 @@
+{
+	"name": "random-history-vk",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"bro": "BROWSER=firefox npm run dev -- --open",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test:unit": "vitest",
+		"deploy:pkg": "scp package.json ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk && ssh ru npm i --omit=dev --prefix=/home/mabel/.3f-lab/_humanitarian/random-history-vk --legacy-peer-deps",
+		"deploy:etc": "scp etc/*.* ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk",
+		"deploy:rsync": "npm run build && rsync -ar build ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk",
+		"deploy:restart": "ssh ru sudo service random-history-vk restart",
+		"deploy": "npm run deploy:rsync && npm run deploy:restart",
+		"git": "read -p 'Суть коммита: ' COMMIT; git add . ; git commit -am $COMMIT; git push origin main",
+		"test": "npm run test:unit -- --run"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "^6.0.0",
+		"@sveltejs/adapter-node": "^5.3.1",
+		"@sveltejs/kit": "^2.22.0",
+		"@sveltejs/vite-plugin-svelte": "^6.0.0",
+		"@types/sha256": "^0.2.2",
+		"@types/uniqid": "^5.3.4",
+		"svelte": "^5.0.0",
+		"svelte-check": "^4.0.0",
+		"typescript": "^5.0.0",
+		"vite": "^7.0.4",
+		"vitest": "^3.2.3"
+	},
+	"dependencies": {
+		"@vkid/sdk": "^2.6.0",
+		"@yababay67/sveltekit-components": "^2.2.2",
+		"axios": "^1.11.0",
+		"base64-js": "^1.5.1",
+		"node-fetch": "^3.3.2",
+		"redis": "^5.8.2",
+		"sha256": "^0.2.0",
+		"uniqid": "^5.4.0",
+		"vk-io": "^4.9.1"
+	}
+}
