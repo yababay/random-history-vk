@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { PUBLIC_VK_APPLICATION_ID, PUBLIC_VK_REDIRECT } from "$env/static/public"
 import { VK_TOKEN_PREFIX, VK_COOKIE_NAME } from '$env/static/private'
-import { checkConnection } from '$lib/server/db'
+import { checkConnection } from '$lib/server/db/redis'
 import { redirect } from '@sveltejs/kit'
 
 const client = await checkConnection()

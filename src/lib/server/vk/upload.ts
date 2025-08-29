@@ -2,49 +2,46 @@ import fs from 'fs'
 import axios from 'axios'
 import { VK } from 'vk-io'
 import { VK_API_GROUP_KEY, VK_GROUP_ID, VK_CHANNEL_ID } from '$env/static/private'
-import { checkConnection } from '../db'
+import { checkConnection } from '../db/redis'
 
 const client = await checkConnection()
-
-const peer_id = 2000000000 + +VK_CHANNEL_ID
+const apiPrefix = 'https://api.vk.com/method'
 
 const vk = new VK({
     token: VK_API_GROUP_KEY
 })
 
-export const sendIntoChannel = async (message: string) => {
-    return await vk.api.messages.send({
-        peer_id: +VK_CHANNEL_ID * -1,
-        message,
-        random_id: Math.round(Math.random() * 1000000)
-    })
-}
+const group_id = +VK_GROUP_ID
+const owner_id = group_id * -1
+const access_token = VK_API_GROUP_KEY
+const v = '5.131'
+const getRandomId = () => Math.round(Math.random() * 1000000)
 
-/*const apiPrefix = 'https://api.vk.com/method'
-
-export const pullApi = async (apiPostfix: string, body: {[key: string]: string} = {}, withKey = true) => {
-    if(withKey) body = { ...body,  access_token: VK_API_GROUP_KEY, v: '5.131' }
+export const pullApi = async (apiPostfix: string, body: {[key: string]: string | number} = {}, withKey = true) => {
+    if(withKey) body = { ...body,  access_token, v }
     return await axios.post(`${apiPrefix}/${apiPostfix}`, body, { headers: { 'Content-Type': 'multipart/form-data' }})
 }
 
-export const downloadImage = async (url: string = 'http://bit.ly/2mTM3nY') => { //'https://historical-pictures.website.yandexcloud.net/media/173547344388_0.jpg') => {
-    let [ _, fn ] = /.*\/([^\/]+)$/.exec(url) || []
-    fn = `/tmp/${fn}`
-    if(!/.*\.[a-z]{3,5}$/.test(fn)) fn += '.jpg'
-    await axios({
-        url,
-        method: 'GET', // or POST, depending on your API
-        responseType: 'stream', // Important: tells Axios to expect a Blob
-      })
-      .then(function (response) {
-            const { data } = response
-            return data.pipe(fs.createWriteStream(fn))
-    })
-    return fn
+export const wallPost = async (message: string) => {
+    return await pullApi('wall.post', { owner_id, message })
 }
 
-export const vkUploadForWall = async (fn: string) => {
-    const { id } = await vk.upload.wallPhoto(
+export const chatPost = async (message: string, url: string = '', peer_id = 2000000001) => {
+    let props: {[key: string]: string | number} = { peer_id, message, random_id: getRandomId() }
+    if(url) {
+        const fn = await downloadImage(url)
+        const attachment = await attachmentForChat(fn)
+        props = { ...props, attachment }
+    }
+    return await pullApi('messages.send', props)
+}
+
+export const getChats = async () => {
+    return await pullApi('messages.getConversations', { group_id })
+}
+
+export const attachmentForChat = async (fn: string) => {
+    const { id, ownerId } = await vk.upload.messagePhoto(
         {
             source: {
                 value: fn
@@ -52,8 +49,44 @@ export const vkUploadForWall = async (fn: string) => {
         }
     )
     fs.unlinkSync(fn)
-    return `photo-${VK_GROUP_ID}_${id}`
+    return `photo${ownerId}_${id}`
 }
+
+export const fileNameFromUrl = (url: string) => {
+    let [ _, fn ] = /.*\/([^\/]+)$/.exec(url) || []
+    fn = `/tmp/${fn}`
+    return fn
+}
+
+export const downloadImage = async (url: string = 'http://bit.ly/2mTM3nY') => { //'https://historical-pictures.website.yandexcloud.net/media/173547344388_0.jpg') => {
+    const fn = fileNameFromUrl(url)
+    await axios({
+        url,
+        method: 'GET', // or POST, depending on your API
+        responseType: 'stream', // Important: tells Axios to expect a Blob
+      })
+      .then(function (response) {
+            const { data } = response
+            const ws = fs.createWriteStream(fn)
+            data.pipe(ws)
+            return ws
+       })
+       .then(ws => new Promise<void>((yep, nop) => {
+            ws.on('finish', yep)
+       }))
+       return fn
+}
+
+/*
+export const sendIntoChannel = async (message: string) => {
+    return await vk.api.messages.send({
+        peer_id: +VK_CHANNEL_ID * -1,
+        message,
+        random_id: Math.round(Math.random() * 1000000)
+    })
+}
+const peer_id = 2000000000 + +VK_CHANNEL_ID
+
 */
 
 /*
