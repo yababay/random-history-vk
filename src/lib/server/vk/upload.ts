@@ -26,6 +26,16 @@ export const wallPost = async (message: string) => {
     return await pullApi('wall.post', { owner_id, message })
 }
 
+export const wallPostWithPicture = async (message: string, url: string = '', owner_id = +VK_GROUP_ID * -1) => {
+    let props: {[key: string]: string | number} = { owner_id, text: message, random_id: getRandomId() }
+    if(url) {
+        const fn = await downloadImage(url)
+        const attachments = await attachmentForWall(fn)
+        props = { ...props, attachments }
+    }
+    return await pullApi('wall.post', props)
+}
+
 export const chatPost = async (message: string, url: string = '', peer_id = 2000000001) => {
     let props: {[key: string]: string | number} = { peer_id, message, random_id: getRandomId() }
     if(url) {
@@ -50,6 +60,18 @@ export const attachmentForChat = async (fn: string) => {
     )
     fs.unlinkSync(fn)
     return `photo${ownerId}_${id}`
+}
+
+export const attachmentForWall = async (fn: string) => {
+    const { id, ownerId } = await vk.upload.wallPhoto(
+        {
+            source: {
+                value: fn
+            }
+        }
+    )
+    fs.unlinkSync(fn)
+    return `photo:${ownerId}_${id}`
 }
 
 export const fileNameFromUrl = (url: string) => {

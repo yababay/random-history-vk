@@ -1,12 +1,27 @@
 import { type MessageAttributes } from '$lib/types'
 import { POSTGRES_CONNECTION_STRING } from '$env/static/private';
-import { Client } from 'pg'
+import { Client, type QueryResult } from 'pg'
+import { checkConnection } from './redis';
 
 const client = new Client({
   connectionString: POSTGRES_CONNECTION_STRING
 })
 
 await client.connect()
+
+export const getPublication = async () => {
+  const redis = await checkConnection()
+  const key = 'vk:publications'
+  const id = await redis.rPopLPush(key, key)
+  if(!id) throw 'no id for publication'
+  const query = `select * from publication where id = ${id}`
+  //console.log(query)
+  const result = (await client.query(query)) as QueryResult<MessageAttributes>
+  //console.log(result)
+  const [ record ] = result.rows
+  if(!record) throw 'no record for publication'
+  return record
+}
 
 export const getOldestDraft = async (): Promise<MessageAttributes> => {
     const result = await client.query('select * from oldest_draft')

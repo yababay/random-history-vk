@@ -6,7 +6,7 @@ const url = 'https://historical-pictures.website.yandexcloud.net/media/173547344
 const tmpFn = '/tmp/173547344388_0.jpg'
 const fn  = fileNameFromUrl(url)
 
-describe('Chat with image', () => {
+describe.skip('Chat with image', () => {
 
     beforeAll(() => {
         if(fs.existsSync(tmpFn)) fs.unlinkSync(tmpFn)

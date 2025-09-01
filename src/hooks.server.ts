@@ -8,7 +8,7 @@ const client = await checkConnection()
 export const handle = async ( { event, resolve } ) => {
     const { cookies, url } = event
     const { pathname, hostname } = url
-    if(pathname === '/login' || pathname === '/auth' || hostname === 'localhost') return await resolve(event)
+    if(pathname === '/login' || pathname === '/auth' || hostname === 'localhost' || pathname.includes('publish')) return await resolve(event)
     const state = cookies.get(VK_COOKIE_NAME) || ''
     const key = `${VK_TOKEN_PREFIX}:${state}`
     if(!await client.exists(key)) throw redirect(302, '/login')
