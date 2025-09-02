@@ -1,11 +1,12 @@
 import fs from 'fs'
 import axios from 'axios'
 import { VK } from 'vk-io'
-import { VK_API_GROUP_KEY, VK_GROUP_ID, VK_CHANNEL_ID } from '$env/static/private'
+import { VK_API_GROUP_KEY, VK_GROUP_ID, VK_CHANNEL_ID, VK_DEFAULT_CHAT } from '$env/static/private'
 import { checkConnection } from '../db/redis'
 
 const client = await checkConnection()
-const apiPrefix = 'https://api.vk.com/method'
+//const apiPrefix = 'https://api.vk.com/method'
+const apiPrefix = 'https://api.vk.ru/method'
 
 const vk = new VK({
     token: VK_API_GROUP_KEY
@@ -36,7 +37,7 @@ export const wallPostWithPicture = async (message: string, url: string = '', own
     return await pullApi('wall.post', props)
 }
 
-export const chatPost = async (message: string, url: string = '', peer_id = 2000000001) => {
+export const chatPost = async (message: string, url: string = '', peer_id = +VK_DEFAULT_CHAT + 2000000000) => {
     let props: {[key: string]: string | number} = { peer_id, message, random_id: getRandomId() }
     if(url) {
         const fn = await downloadImage(url)

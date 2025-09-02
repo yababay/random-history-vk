@@ -14,7 +14,7 @@ export const handle = async ( { event, resolve } ) => {
     if(!await client.exists(key)) throw redirect(302, '/login')
     const access_token = await client.hGet(key, 'access_token')
     if(!access_token) throw redirect(302, '/login')
-    const { data } = await axios.get(`https://api.vk.com/method/secure.checkToken?token=${access_token}&client_secret=${VK_PROTECTED_KEY}&access_token=${VK_SERVICE_KEY}&v=5.131`)
+    const { data } = await axios.get(`https://api.vk.ru/method/secure.checkToken?token=${access_token}&client_secret=${VK_PROTECTED_KEY}&access_token=${VK_SERVICE_KEY}&v=5.131`)
     if(data.error || !data.response.success) throw redirect(302, '/login')
     return await resolve(event)
 }

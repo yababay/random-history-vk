@@ -4,7 +4,8 @@
     import Fieldset from '../Fieldset.svelte'
     import Field from '../Field.svelte'
     import type { MessageAttributes } from '$lib/types'
-    import { collections, getTitle } from '$lib/types';
+    import { collections, getTitle } from '$lib/types'
+    import { PUBLIC_POSTGRES_COLLECTION } from '$env/static/public'
 
     export let values: MessageAttributes
 
@@ -24,7 +25,7 @@
             <div class="w-100">
                 <select class="form-select" name="collection">
                     {#each collections as value}
-                        <option {value} selected={value === 'drafts'}>{getTitle(value)}</option>
+                        <option {value} selected={value === PUBLIC_POSTGRES_COLLECTION}>{getTitle(value)}</option>
                     {/each}
                 </select>
             </div>

@@ -1,5 +1,6 @@
 import { getOldestDraft, updateMessages, checkConnection, skipRecord } from "$lib/server/db"
 import { emptyMedia, type Collection } from "$lib/types"
+import { PUBLIC_POSTGRES_COLLECTION } from '$env/static/public'
 
 export const csr = true
 
@@ -25,7 +26,7 @@ export const actions = {
         const data = await request.formData()
         try {
             const link = data.get('link')?.toString().trim()
-            const collection = (data.get('collection')?.toString().trim() || 'drafts') as Collection
+            const collection = (data.get('collection')?.toString().trim() || PUBLIC_POSTGRES_COLLECTION) as Collection
             const message = data.get('message')?.toString().trim()
             const vk = !!data.get('vk')
             const tags: string[] = (data.get('tags')?.toString().trim().split(' ') || new Array<string>()).filter(el => !!el.trim())
