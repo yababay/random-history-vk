@@ -1,4 +1,4 @@
-import { getOldestDraft, updateMessages, checkConnection, skipRecord } from "$lib/server/db"
+import { getOldestDraft, updateMessages, checkConnection, skipRecord, getQueueKey } from "$lib/server/db"
 import { emptyMedia, type Collection } from "$lib/types"
 import { PUBLIC_POSTGRES_COLLECTION } from '$env/static/public'
 
@@ -42,7 +42,7 @@ export const actions = {
             if( hostname === 'localhost' ) return emptyMedia
             await updateMessages(id, message, collection, tags)
             console.log('record with id', id, 'is updated')
-            if(vk) await client.lPush('vk:publications', id + '')
+            if(vk) await client.lPush( getQueueKey(), id + '')
         }
         catch(err){ console.log(err) }
         return await getOldestDraft()

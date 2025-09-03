@@ -1,4 +1,5 @@
 import { createClient, type RedisClientType } from 'redis'
+import { QUEUE_PREFIX } from '$env/static/private'
 
 let client: RedisClientType
 
@@ -12,3 +13,6 @@ export const checkConnection = async (port: number | string = process.env.REDIS_
     if(!client.isOpen) await client.connect()
     return client
 }
+
+export const getQueueKey = () => QUEUE_PREFIX + ':publications'
+

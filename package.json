@@ -12,10 +12,10 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test:unit": "vitest",
-		"deploy:pkg": "scp package.json ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk && ssh ru npm i --omit=dev --prefix=/home/mabel/.3f-lab/_humanitarian/random-history-vk --legacy-peer-deps",
+		"deploy:pkg": "scp package.json ru:/home/mabel/.3f-lab/_humanitarian/belka-porcelain && ssh ru npm i --omit=dev --prefix=/home/mabel/.3f-lab/_humanitarian/belka-porcelain --legacy-peer-deps",
 		"deploy:etc": "scp etc/*.* ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk",
-		"deploy:rsync": "npm run build && rsync -ar build ru:/home/mabel/.3f-lab/_humanitarian/random-history-vk",
-		"deploy:restart": "ssh ru sudo service random-history-vk restart",
+		"deploy:rsync": "npm run build && rsync -ar build ru:/home/mabel/.3f-lab/_humanitarian/belka-porcelain",
+		"deploy:restart": "ssh ru sudo service belka-porcelain restart",
 		"deploy": "npm run deploy:rsync && npm run deploy:restart",
 		"git": "read -p 'Суть коммита: ' COMMIT; git add . ; git commit -am $COMMIT; git push origin main",
 		"test": "npm run test:unit -- --run"
